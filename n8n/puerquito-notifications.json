@@ -1,0 +1,294 @@
+{
+  "name": "Puerquito — Notificaciones WhatsApp + Email",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "puerquito",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "11111111-1111-1111-1111-111111111111",
+      "name": "Webhook Puerquito",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 320],
+      "webhookId": "puerquito-notifications"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "cfg1", "name": "wa_enabled", "type": "boolean", "value": false },
+            { "id": "cfg2", "name": "wa_base_url", "type": "string", "value": "https://EVOLUTION_BASE_URL" },
+            { "id": "cfg3", "name": "wa_instance", "type": "string", "value": "EVOLUTION_INSTANCE" },
+            { "id": "cfg4", "name": "wa_apikey", "type": "string", "value": "EVOLUTION_API_KEY" },
+            { "id": "cfg5", "name": "admin_phone", "type": "string", "value": "ADMIN_PHONE" },
+            { "id": "cfg6", "name": "admin_email", "type": "string", "value": "ADMIN_EMAIL" },
+            { "id": "cfg7", "name": "resend_api_key", "type": "string", "value": "re_RESEND_KEY" },
+            { "id": "cfg8", "name": "email_from", "type": "string", "value": "Puerquito Shop <no-reply@tudominio.com>" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "11111111-2222-2222-2222-222222222222",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [460, 320],
+      "notes": "Cambia wa_enabled a true cuando tengas Evolution conectado. Mientras esté en false sólo se envía email."
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            { "conditions": { "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" }, "conditions": [ { "id": "c1", "leftValue": "={{ $('Webhook Puerquito').first().json.body.event }}", "rightValue": "order_created", "operator": { "type": "string", "operation": "equals" } } ], "combinator": "and" }, "renameOutput": true, "outputKey": "order_created" },
+            { "conditions": { "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" }, "conditions": [ { "id": "c2", "leftValue": "={{ $('Webhook Puerquito').first().json.body.event }}", "rightValue": "order_paid", "operator": { "type": "string", "operation": "equals" } } ], "combinator": "and" }, "renameOutput": true, "outputKey": "order_paid" },
+            { "conditions": { "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" }, "conditions": [ { "id": "c3", "leftValue": "={{ $('Webhook Puerquito').first().json.body.event }}", "rightValue": "payment_verified", "operator": { "type": "string", "operation": "equals" } } ], "combinator": "and" }, "renameOutput": true, "outputKey": "payment_verified" },
+            { "conditions": { "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" }, "conditions": [ { "id": "c4", "leftValue": "={{ $('Webhook Puerquito').first().json.body.event }}", "rightValue": "order_status_changed", "operator": { "type": "string", "operation": "equals" } } ], "combinator": "and" }, "renameOutput": true, "outputKey": "order_status_changed" },
+            { "conditions": { "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" }, "conditions": [ { "id": "c5", "leftValue": "={{ $('Webhook Puerquito').first().json.body.event }}", "rightValue": "received_by_customer", "operator": { "type": "string", "operation": "equals" } } ], "combinator": "and" }, "renameOutput": true, "outputKey": "received_by_customer" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "22222222-2222-2222-2222-222222222222",
+      "name": "Switch por evento",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [680, 320]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "a1", "name": "phone", "type": "string", "value": "={{ $('Config').first().json.admin_phone }}" },
+            { "id": "a2", "name": "email", "type": "string", "value": "={{ $('Config').first().json.admin_email }}" },
+            { "id": "a3", "name": "subject", "type": "string", "value": "=🆕 Nueva orden #{{ $('Webhook Puerquito').first().json.body.order_id.slice(0,8) }}" },
+            { "id": "a4", "name": "body", "type": "string", "value": "=🆕 Nueva orden creada\n\nCliente: {{ $('Webhook Puerquito').first().json.body.user_name }}\nTel: {{ $('Webhook Puerquito').first().json.body.user_phone }}\nEmail: {{ $('Webhook Puerquito').first().json.body.user_email }}\nOrden: #{{ $('Webhook Puerquito').first().json.body.order_id.slice(0,8) }}\nTotal: ${{ $('Webhook Puerquito').first().json.body.total_usd }} USD ({{ $('Webhook Puerquito').first().json.body.total_bs }} Bs)\n\nProductos:\n{{ $('Webhook Puerquito').first().json.body.products.join('\\n') }}" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "33333333-3333-3333-3333-333333333331",
+      "name": "Msg: order_created → admin",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [940, 80]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "a1", "name": "phone", "type": "string", "value": "={{ $('Config').first().json.admin_phone }}" },
+            { "id": "a2", "name": "email", "type": "string", "value": "={{ $('Config').first().json.admin_email }}" },
+            { "id": "a3", "name": "subject", "type": "string", "value": "=💰 Pago recibido #{{ $('Webhook Puerquito').first().json.body.order_id.slice(0,8) }}" },
+            { "id": "a4", "name": "body", "type": "string", "value": "=💰 Pago recibido\n\n{{ $('Webhook Puerquito').first().json.body.message }}\n\nCliente: {{ $('Webhook Puerquito').first().json.body.user_name }}\nTel: {{ $('Webhook Puerquito').first().json.body.user_phone }}\nMétodo: {{ $('Webhook Puerquito').first().json.body.payment_method }}\nMonto: ${{ $('Webhook Puerquito').first().json.body.amount_paid_usd }} USD\nEstado: {{ $('Webhook Puerquito').first().json.body.status }}\n\nVerifica el pago en el panel admin." }
+          ]
+        },
+        "options": {}
+      },
+      "id": "33333333-3333-3333-3333-333333333332",
+      "name": "Msg: order_paid → admin",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [940, 220]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "a1", "name": "phone", "type": "string", "value": "={{ ($('Webhook Puerquito').first().json.body.user_phone || '').replace(/[^0-9]/g,'') }}" },
+            { "id": "a2", "name": "email", "type": "string", "value": "={{ $('Webhook Puerquito').first().json.body.user_email }}" },
+            { "id": "a3", "name": "subject", "type": "string", "value": "=✅ Tu pago fue verificado — Puerquito Shop" },
+            { "id": "a4", "name": "body", "type": "string", "value": "=Hola {{ $('Webhook Puerquito').first().json.body.user_name }},\n\n✅ Confirmamos tu pago de la orden #{{ $('Webhook Puerquito').first().json.body.order_id.slice(0,8) }}.\n\n{{ $('Webhook Puerquito').first().json.body.message }}\n\nTe avisaremos en cada paso del envío.\n\nGracias por comprar con Puerquito Shop 🐷" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "33333333-3333-3333-3333-333333333333",
+      "name": "Msg: payment_verified → cliente",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [940, 360]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "a1", "name": "phone", "type": "string", "value": "={{ ($('Webhook Puerquito').first().json.body.user_phone || '').replace(/[^0-9]/g,'') }}" },
+            { "id": "a2", "name": "email", "type": "string", "value": "={{ $('Webhook Puerquito').first().json.body.user_email }}" },
+            { "id": "a3", "name": "subject", "type": "string", "value": "=📦 Actualización de tu pedido #{{ $('Webhook Puerquito').first().json.body.order_id.slice(0,8) }}" },
+            { "id": "a4", "name": "body", "type": "string", "value": "=Hola {{ $('Webhook Puerquito').first().json.body.user_name }},\n\n📦 {{ $('Webhook Puerquito').first().json.body.message }}\n\nPuedes ver el detalle en tu cuenta de Puerquito Shop." }
+          ]
+        },
+        "options": {}
+      },
+      "id": "33333333-3333-3333-3333-333333333334",
+      "name": "Msg: order_status_changed → cliente",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [940, 500]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "a1", "name": "phone", "type": "string", "value": "={{ $('Config').first().json.admin_phone }}" },
+            { "id": "a2", "name": "email", "type": "string", "value": "={{ $('Config').first().json.admin_email }}" },
+            { "id": "a3", "name": "subject", "type": "string", "value": "=📬 Cliente confirmó entrega #{{ $('Webhook Puerquito').first().json.body.order_id.slice(0,8) }}" },
+            { "id": "a4", "name": "body", "type": "string", "value": "=📬 Cliente confirmó entrega\n\n{{ $('Webhook Puerquito').first().json.body.user_name }} ({{ $('Webhook Puerquito').first().json.body.user_phone }}) marcó la orden #{{ $('Webhook Puerquito').first().json.body.order_id.slice(0,8) }} como recibida.\n\nTotal: ${{ $('Webhook Puerquito').first().json.body.total_usd }} USD\n\nOrden completada ✓" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "33333333-3333-3333-3333-333333333335",
+      "name": "Msg: received_by_customer → admin",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [940, 640]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+          "conditions": [
+            { "id": "wa1", "leftValue": "={{ $('Config').first().json.wa_enabled }}", "rightValue": true, "operator": { "type": "boolean", "operation": "true", "singleValue": true } },
+            { "id": "wa2", "leftValue": "={{ $json.phone }}", "rightValue": "", "operator": { "type": "string", "operation": "notEmpty", "singleValue": true } }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "55555555-5555-5555-5555-555555555555",
+      "name": "¿WA habilitado y hay phone?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1220, 320]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.wa_base_url }}/message/sendText/{{ $('Config').first().json.wa_instance }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "apikey", "value": "={{ $('Config').first().json.wa_apikey }}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"number\": \"{{ $json.phone }}\",\n  \"text\": {{ JSON.stringify($json.body) }}\n}",
+        "options": { "redirect": { "redirect": {} } }
+      },
+      "id": "44444444-4444-4444-4444-444444444444",
+      "name": "Enviar WhatsApp (Evolution)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1440, 220],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+          "conditions": [
+            { "id": "em1", "leftValue": "={{ $json.email }}", "rightValue": "", "operator": { "type": "string", "operation": "notEmpty", "singleValue": true } }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "66666666-6666-6666-6666-666666666666",
+      "name": "¿Hay email?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1220, 480]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "=Bearer {{ $('Config').first().json.resend_api_key }}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"from\": {{ JSON.stringify($('Config').first().json.email_from) }},\n  \"to\": [{{ JSON.stringify($json.email) }}],\n  \"subject\": {{ JSON.stringify($json.subject) }},\n  \"text\": {{ JSON.stringify($json.body) }}\n}",
+        "options": { "redirect": { "redirect": {} } }
+      },
+      "id": "77777777-7777-7777-7777-777777777777",
+      "name": "Enviar Email (Resend)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1440, 480],
+      "continueOnFail": true
+    }
+  ],
+  "connections": {
+    "Webhook Puerquito": {
+      "main": [ [ { "node": "Config", "type": "main", "index": 0 } ] ]
+    },
+    "Config": {
+      "main": [ [ { "node": "Switch por evento", "type": "main", "index": 0 } ] ]
+    },
+    "Switch por evento": {
+      "main": [
+        [ { "node": "Msg: order_created → admin", "type": "main", "index": 0 } ],
+        [ { "node": "Msg: order_paid → admin", "type": "main", "index": 0 } ],
+        [ { "node": "Msg: payment_verified → cliente", "type": "main", "index": 0 } ],
+        [ { "node": "Msg: order_status_changed → cliente", "type": "main", "index": 0 } ],
+        [ { "node": "Msg: received_by_customer → admin", "type": "main", "index": 0 } ]
+      ]
+    },
+    "Msg: order_created → admin": {
+      "main": [ [
+        { "node": "¿WA habilitado y hay phone?", "type": "main", "index": 0 },
+        { "node": "¿Hay email?", "type": "main", "index": 0 }
+      ] ]
+    },
+    "Msg: order_paid → admin": {
+      "main": [ [
+        { "node": "¿WA habilitado y hay phone?", "type": "main", "index": 0 },
+        { "node": "¿Hay email?", "type": "main", "index": 0 }
+      ] ]
+    },
+    "Msg: payment_verified → cliente": {
+      "main": [ [
+        { "node": "¿WA habilitado y hay phone?", "type": "main", "index": 0 },
+        { "node": "¿Hay email?", "type": "main", "index": 0 }
+      ] ]
+    },
+    "Msg: order_status_changed → cliente": {
+      "main": [ [
+        { "node": "¿WA habilitado y hay phone?", "type": "main", "index": 0 },
+        { "node": "¿Hay email?", "type": "main", "index": 0 }
+      ] ]
+    },
+    "Msg: received_by_customer → admin": {
+      "main": [ [
+        { "node": "¿WA habilitado y hay phone?", "type": "main", "index": 0 },
+        { "node": "¿Hay email?", "type": "main", "index": 0 }
+      ] ]
+    },
+    "¿WA habilitado y hay phone?": {
+      "main": [
+        [ { "node": "Enviar WhatsApp (Evolution)", "type": "main", "index": 0 } ],
+        []
+      ]
+    },
+    "¿Hay email?": {
+      "main": [
+        [ { "node": "Enviar Email (Resend)", "type": "main", "index": 0 } ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "tags": []
+}

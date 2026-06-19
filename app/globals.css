@@ -1,0 +1,116 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Brand palette (hex reference):
+       #7d9a6a olive · #b6c69f sage · #f1e6a7 pale yellow · #f9b1a4 salmon
+       #d2b89d tan   · #d26b5b coral · #f4ead7 cream */
+    --brand-1: 97 19% 51%;   /* #7d9a6a */
+    --brand-2: 82 27% 70%;   /* #b6c69f */
+    --brand-3: 50 73% 80%;   /* #f1e6a7 */
+    --brand-4: 7 88% 81%;    /* #f9b1a4 */
+    --brand-5: 29 36% 72%;   /* #d2b89d */
+    --brand-6: 7 59% 58%;    /* #d26b5b */
+    --brand-7: 40 59% 90%;   /* #f4ead7 */
+
+    --background: 40 20% 98%;         /* near-white with faint warm tint */
+    --surface: 40 25% 96%;            /* subtle neutral (gray-50) */
+    --foreground: 60 6% 10%;          /* gray-900 */
+    --card: 0 0% 100%;                /* pure white cards */
+    --card-foreground: 60 6% 10%;
+    --primary: var(--brand-1);
+    --primary-foreground: 0 0% 100%;
+    --secondary: var(--brand-2);
+    --secondary-foreground: 90 25% 20%;
+    --muted: 40 10% 95%;              /* neutral muted */
+    --muted-foreground: 30 6% 42%;    /* gray-600 */
+    --accent: var(--brand-4);
+    --accent-foreground: 7 40% 25%;
+    --destructive: var(--brand-6);
+    --destructive-foreground: 0 0% 100%;
+    --border: 40 10% 90%;             /* soft neutral border */
+    --input: 40 10% 90%;
+    --ring: var(--brand-1);
+    --radius: 0.875rem;
+  }
+  .dark {
+    /* Warm midnight palette — dark olive/charcoal canvas, brand accents
+       rebalanced so pale yellows/creams don't blow out the eye */
+    --brand-1: 95 28% 60%;     /* olive, brighter for contrast */
+    --brand-2: 85 22% 48%;     /* sage, darker */
+    --brand-3: 38 32% 32%;     /* amber instead of pale yellow */
+    --brand-4: 9 55% 62%;      /* salmon, muted */
+    --brand-5: 28 24% 45%;     /* tan, darker */
+    --brand-6: 8 72% 62%;      /* coral, vivid accent */
+    --brand-7: 35 14% 17%;     /* "cream" repurposed as warm dark accent */
+
+    --background: 35 10% 8%;          /* warm near-black */
+    --surface: 35 9% 11%;
+    --foreground: 38 25% 92%;
+    --card: 35 9% 12%;
+    --card-foreground: 38 25% 92%;
+    --primary: var(--brand-1);
+    --primary-foreground: 90 30% 8%;
+    --secondary: 35 8% 18%;
+    --secondary-foreground: 38 25% 92%;
+    --muted: 35 7% 16%;
+    --muted-foreground: 36 12% 68%;
+    --accent: var(--brand-4);
+    --accent-foreground: 8 45% 15%;
+    --destructive: var(--brand-6);
+    --destructive-foreground: 0 0% 100%;
+    --border: 35 8% 20%;
+    --input: 35 8% 20%;
+    --ring: var(--brand-1);
+  }
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground antialiased; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground) / 0.4); }
+}
+
+@layer components {
+  .source-tab {
+    @apply inline-flex items-center gap-1.5 rounded-lg border-[1.5px] border-border bg-card px-4 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:border-secondary hover:text-primary;
+  }
+  .source-tab[data-active="true"] { @apply border-primary bg-primary text-primary-foreground hover:text-primary-foreground; }
+  .source-tab[data-active="true"][data-source="amazon"] { @apply bg-[#ff9900] border-[#ff9900] text-white; }
+  .source-tab[data-active="true"][data-source="ebay"] { @apply bg-[#e53238] border-[#e53238] text-white; }
+
+  .filter-chip {
+    @apply inline-flex items-center rounded-md border-[1.5px] border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-secondary hover:text-primary;
+  }
+  .filter-chip[data-active="true"] { @apply border-primary bg-primary text-primary-foreground hover:text-primary-foreground; }
+
+  .sale-pill {
+    @apply absolute right-2.5 top-2.5 z-[2] rounded-md bg-accent px-2 py-0.5 text-[10px] font-bold text-accent-foreground;
+  }
+  .source-pill {
+    @apply absolute left-2.5 top-2.5 z-[2] rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white;
+  }
+  .source-pill[data-source="amazon"] { @apply bg-[#ff9900]; }
+  .source-pill[data-source="ebay"] { @apply bg-[#e53238]; }
+
+  .img-stripes {
+    background: repeating-linear-gradient(45deg, transparent, transparent 8px, hsl(var(--border) / 0.5) 8px, hsl(var(--border) / 0.5) 9px);
+  }
+
+  .skeleton {
+    @apply relative overflow-hidden bg-[hsl(var(--border)/0.9)];
+  }
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, hsl(var(--card) / 0.85), transparent);
+    animation: skeleton-shimmer 1.4s infinite;
+  }
+  @keyframes skeleton-shimmer {
+    100% { transform: translateX(100%); }
+  }
+}
